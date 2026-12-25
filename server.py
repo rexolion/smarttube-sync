@@ -20,12 +20,12 @@ def poll():
             title=re.search(r'metadata:.*?description=(.*)',block)
             title=title.group(1) if title else ''
             pid=adb('shell','pidof','org.smarttube.stable').strip().split()[0]
-            logs=adb('logcat','--pid='+pid,'-d','-s','SabrStream:D')
+            logs=adb('logcat','--pid='+pid,'-d')
             ids=re.findall(r'video_id:\s*"?([A-Za-z0-9_-]{11})"?(?![A-Za-z0-9_-])',logs)
             with lock:
                 old=state.get('video_id')
                 video=ids[-1] if ids else (old if state.get('title')==title and state.get('pid')==pid else None)
-                state.update(video_id=video,available='active=true' in block and status in ('PLAYING','PAUSED','BUFFERING'),position=position,speed=speed,status=status,title=title,pid=pid,sample=time.monotonic(),log_matches=len(ids))
+                state.update(video_id=video,available='active=true' in block and status in ('PLAYING','PAUSED','BUFFERING'),position=position,speed=speed,status=status,title=title,pid=pid,sample=time.monotonic(),log_matches=len(ids),log_lines=len(logs.splitlines()),sabr_lines=sum('SabrStream' in line for line in logs.splitlines()))
             if video!=old: print('Video ID:',video,flush=True)
         except Exception as e:
             with lock: state['available']=False
