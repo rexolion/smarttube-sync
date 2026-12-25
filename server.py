@@ -1,4 +1,5 @@
 import json, re, subprocess, threading, time, os
+from urllib.parse import urlsplit
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path
 ADB=os.environ.get('ADB',os.path.expanduser('~/bin/adb-modern'))
@@ -33,12 +34,13 @@ def poll():
         time.sleep(1.5)
 class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
-        if self.path=='/state':
+        path=urlsplit(self.path).path
+        if path=='/state':
             with lock: data=dict(state)
             sample=data.pop('sample',None)
             if sample and data.get('status')=='PLAYING': data['position']+=(time.monotonic()-sample)*data['speed']
             body=json.dumps(data).encode(); self.send_response(200); self.send_header('Content-Type','application/json'); self.send_header('Cache-Control','no-store'); self.send_header('Content-Length',str(len(body))); self.end_headers(); self.wfile.write(body)
-        elif self.path in ('/','/index.html'): super().do_GET()
+        elif path in ('/','/index.html'): super().do_GET()
         else: self.send_error(404)
     def log_message(self,*args): pass
 if __name__=='__main__':
