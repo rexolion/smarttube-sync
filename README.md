@@ -145,4 +145,4 @@ The HTTP service listens on port 8095 on all interfaces and has no authenticatio
 
 ## License
 
-No license has been specified yet.
+Released under the [MIT License](LICENSE).
